@@ -1,4 +1,4 @@
-"""Collects the news and SEC results for the public page. Runs on the free host.
+"""Collects the news, the Fed and economy numbers and the SEC results for the public page. Runs on the free host.
 
 A source that fails keeps its last real answer, with the time of that answer.
 """
@@ -11,6 +11,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+import macro
 import news
 import sec
 
@@ -51,6 +52,12 @@ async def refresh_news():
     print("news:", len(fresh["items"]), "items, down:", sorted(down) or "none")
 
 
+async def refresh_macro():
+    fresh = await macro.load(await asyncio.to_thread(previous, "macro.json"))
+    write("macro.json", fresh)
+    print("Fed and economy:", " ".join(f"{p['id']}={'ok' if p['ok'] else p['error']}" for p in fresh["parts"]))
+
+
 async def refresh_company(ticker):
     name = f"sec/{ticker}.json"
     old = await asyncio.to_thread(previous, name)
@@ -68,9 +75,9 @@ async def refresh_company(ticker):
 async def main():
     if not all(re.fullmatch(r"[A-Z]{1,6}", t) for t in STOCKS):
         sys.exit("stocks.json holds something that is not a ticker")
-    results = await asyncio.gather(refresh_news(), *(refresh_company(t) for t in STOCKS))
-    for word in sorted(set(results[1:])):
-        print(f"SEC {word}:", " ".join(t for t, r in zip(STOCKS, results[1:]) if r == word))
+    results = await asyncio.gather(refresh_news(), refresh_macro(), *(refresh_company(t) for t in STOCKS))
+    for word in sorted(set(results[2:])):
+        print(f"SEC {word}:", " ".join(t for t, r in zip(STOCKS, results[2:]) if r == word))
 
 
 asyncio.run(main())
