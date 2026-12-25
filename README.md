@@ -3,7 +3,7 @@
 A market dashboard with paper trading. It holds no keys and cannot place real orders. Not advice to buy or sell.
 
 - Coins, order book and trades: Binance public market data, live in the visitor's browser
-- Stock charts and prices: TradingView widgets
+- Stock charts, prices and buy/sell gauge: TradingView widgets
 - Money in DeFi: DefiLlama
 - Company results: SEC EDGAR, refreshed about once a day
 - Fed and economy: New York Fed, Federal Reserve, Bureau of Labor Statistics, Bureau of Economic Analysis, US Treasury, checked about every two hours
