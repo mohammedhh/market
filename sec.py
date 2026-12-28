@@ -18,10 +18,15 @@ os.environ["EDGAR_HTTP_TIMEOUT"] = "15"
 os.environ.setdefault("EDGAR_IDENTITY", "market-terminal/0.1")  # a program name, no personal details
 (HOME / "edgar").mkdir(parents=True, exist_ok=True)
 
-import edgar  # noqa: E402
-from edgar.entity import CompanyNotFoundError  # noqa: E402
+try:
+    import edgar  # noqa: E402
+    from edgar.entity import CompanyNotFoundError  # noqa: E402
+    BLOCKED = None
+except ImportError as exc:  # Windows' Smart App Control can refuse a file edgartools needs. The rest must still start.
+    edgar, BLOCKED = None, str(exc)
+    print(f"SEC part is off: {BLOCKED}", flush=True)
 
-SOURCE = f"SEC EDGAR via edgartools {edgar.__version__}"
+SOURCE = f"SEC EDGAR via edgartools {edgar.__version__}" if edgar else "SEC EDGAR"
 FORMS = ["10-K", "10-Q", "20-F", "40-F", "10-K/A", "10-Q/A", "20-F/A", "40-F/A"]
 TTL = 30 * 60
 TICKER = re.compile(r"[A-Z][A-Z0-9.\-]{0,9}")
@@ -42,6 +47,10 @@ NAMES = {"10-K": "Annual report", "10-Q": "Quarterly report", "8-K": "Company ne
          "6-K": "Company news (foreign)", "SCHEDULE 13G": "Large holder", "SCHEDULE 13D": "Activist holder",
          "3": "New insider", "13F-HR": "Fund holdings"}
 RESULTS = ["10-K", "10-Q", "20-F", "40-F"]
+
+
+# ETFs the SEC's company list leaves out.
+FUNDS = {'JEPQ': 'JPMorgan Nasdaq Equity Premium Income ETF'}
 
 
 class NoResults(Exception):
@@ -142,6 +151,11 @@ async def report(text):
     ticker = text.strip().upper().lstrip("$").replace(".", "-")
     if not TICKER.fullmatch(ticker):
         return {"error": f"\"{text[:20]}\" does not look like a stock ticker.", "source": SOURCE}
+    if ticker in FUNDS:
+        return {'error': f'{FUNDS[ticker]} has no company results at the SEC. Funds and ETFs do not report revenue or profit.', 'source': SOURCE}
+    if BLOCKED:
+        why = "Windows blocks a file this panel needs" if "Application Control" in BLOCKED else "a program file this panel needs did not load"
+        return {"error": f"SEC filings are off for now: {why}. The other panels are not affected.", "source": SOURCE}
     held = kept.get(ticker)
     if held and time.time() - held[0] < TTL:
         return held[1]
