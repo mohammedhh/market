@@ -50,7 +50,7 @@ RESULTS = ["10-K", "10-Q", "20-F", "40-F"]
 
 
 # ETFs the SEC's company list leaves out.
-FUNDS = {'JEPQ': 'JPMorgan Nasdaq Equity Premium Income ETF'}
+FUNDS = {'JEPQ': 'JPMorgan Nasdaq Equity Premium Income ETF', 'TLT': 'iShares 20+ Year Treasury Bond ETF'}
 
 
 class NoResults(Exception):
@@ -143,6 +143,13 @@ def _report(ticker):
     return {"ticker": ticker, "name": company.name, "blocks": blocks, "recent": recent, "newer": newer,
             "ageMonths": round(age / 30.4), "source": SOURCE, "checked": now_ms()}
 
+
+def nothing(name):
+    if re.search(r'\b(ETF|ETFS|FUND|FUNDS|TRUST)\b', name.upper()):
+        return f'{name} has no company results at the SEC. Funds and ETFs do not report revenue or profit.'
+    return f'The SEC data has no revenue or profit numbers for {name} yet. This can happen when a company listed recently.'
+
+
 gate = asyncio.Semaphore(2)
 kept = {}
 
@@ -152,7 +159,7 @@ async def report(text):
     if not TICKER.fullmatch(ticker):
         return {"error": f"\"{text[:20]}\" does not look like a stock ticker.", "source": SOURCE}
     if ticker in FUNDS:
-        return {'error': f'{FUNDS[ticker]} has no company results at the SEC. Funds and ETFs do not report revenue or profit.', 'source': SOURCE}
+        return {'error': nothing(FUNDS[ticker]), 'source': SOURCE}
     if BLOCKED:
         why = "Windows blocks a file this panel needs" if "Application Control" in BLOCKED else "a program file this panel needs did not load"
         return {"error": f"SEC filings are off for now: {why}. The other panels are not affected.", "source": SOURCE}
@@ -165,7 +172,7 @@ async def report(text):
         except CompanyNotFoundError:
             return {"error": f"{ticker} is not in this program's list of SEC companies. A company that listed recently can be missing.", "source": SOURCE}
         except NoResults as exc:
-            return {"error": f"{exc} has no company results at the SEC. Funds and ETFs do not report revenue or profit.", "source": SOURCE}
+            return {'error': nothing(str(exc)), 'source': SOURCE}
         except Exception as exc:
             # edgartools opens the mutual fund list only after the company list had no match.
             if "company_tickers_mf" in str(exc):
