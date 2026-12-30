@@ -37,6 +37,7 @@ It holds no keys, asks for no wallet and cannot place real orders. If a source i
 | **WHALE TRADES** | Lists live trades above the size you choose (50,000 at the start) and adds up bought against sold. Coins only. | [Binance public data](https://developers.binance.com/docs/binance-spot-api-docs/faqs/market_data_only) |
 | **DEFI TVL** | One year of the money held in crypto apps, for the coin's own blockchain or for all of them. | [DefiLlama](https://defillama.com). How it is counted: [DefiLlama-Adapters on GitHub](https://github.com/DefiLlama/DefiLlama-Adapters) |
 | **CRYPTO BUBBLES** | Bubbles that show how much each coin moved. Shown as it is; offers and ads inside are theirs. | [cryptobubbles.net](https://cryptobubbles.net/en) |
+| **NASDAQ 100 HEATMAP** | Every company in the Nasdaq 100, grouped by sector. A bigger block is a more valuable company. The color shows the price change over 1 hour. Always the Nasdaq 100. Prices may be delayed. | [TradingView](https://www.tradingview.com/heatmap/stock/#%7B%22dataSource%22%3A%22NASDAQ100%22%2C%22blockColor%22%3A%22change%7C60%22%2C%22blockSize%22%3A%22market_cap_basic%22%2C%22grouping%22%3A%22sector%22%7D) |
 | **SEC FILINGS** | Revenue, profit and profit per share against the same period a year earlier, plus the newest filings. It covers the tickers in [stocks.json](stocks.json). Funds have no company results. | [SEC EDGAR](https://www.sec.gov/edgar), read with [edgartools on GitHub](https://github.com/dgunning/edgartools) |
 
 ### Behind the PAPER ONLY button
